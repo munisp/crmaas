@@ -10,7 +10,18 @@ try:
 except ImportError:
     import events_integration
 
+import logging
+import sys
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout)
+    ]
+)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="$service_name Service",
@@ -44,20 +55,6 @@ app.include_router(router, prefix="/api/v1/$service_name", tags=["$service_name"
 @app.get("/")
 async def root():
     """Root endpoint."""
-import logging
-import sys
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.StreamHandler(sys.stdout)
-    ]
-)
-logger = logging.getLogger(__name__)
-
-
     return {
         "service": "$service_name",
         "version": "1.0.0",

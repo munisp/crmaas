@@ -527,8 +527,4 @@ async def get_daily_settlement_report(date: str) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     import uvicorn
-
-from routers import router as settlement_router
-
-from routers import router as settlement_router
     uvicorn.run(app, host="0.0.0.0", port=8002)

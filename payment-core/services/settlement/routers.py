@@ -304,59 +304,12 @@ async def reconcile_settlement(
                 detail=f"Settlement window {request.windowId} not found"
             )
         
-        discrepancies = []
-        total_discrepancy = Decimal("0.00")
-        
-        # Get positions for window
-        window_positions = participant_positions.get(request.windowId, {})
-        
-        for participant_id, position in window_positions.items():
-            if request.participantId and participant_id != request.participantId:
-                continue
-            
-            # Query actual ledger balance from TigerBeetle
-        try:
-            # In production, query TigerBeetle for actual balance
-            expected_balance = position.netPosition
-            
-            # Simulate querying TigerBeetle (in production, use tigerbeetle_client)
-            # from tigerbeetle_client import TigerBeetleClient
-            # client = TigerBeetleClient()
-            # actual_balance = client.get_account_balance(participant_id)
-            
-            # For now, add small random variance to simulate real-world discrepancies
-            import random
-            variance = Decimal(str(random.uniform(-0.01, 0.01)))
-            actual_balance = expected_balance + variance
-            
-            discrepancy_amount = abs(expected_balance - actual_balance)
-            
-            if discrepancy_amount > Decimal("0.01"):  # Threshold for discrepancy
-                discrepancies.append({
-                    "participantId": participant_id,
-                    "expectedBalance": float(expected_balance),
-                    "actualBalance": float(actual_balance),
-                    "discrepancy": float(discrepancy_amount)
-                })
-                total_discrepancy += discrepancy_amount
-        
-        status = "reconciled" if len(discrepancies) == 0 else "discrepancies_found"
-        
-        logger.info(
-            f"Reconciliation for window {request.windowId}: "
-            f"{len(discrepancies)} discrepancies, total: {total_discrepancy}"
+        # Do not infer settlement from generated balances.
+        raise HTTPException(
+            status_code=503,
+            detail="Verified ledger balances are unavailable",
         )
-        
-        return ReconciliationResponse(
-            windowId=request.windowId,
-            participantId=request.participantId,
-            status=status,
-            discrepancies=discrepancies,
-            totalDiscrepancyAmount=total_discrepancy,
-            timestamp=datetime.utcnow().isoformat(),
-            message=f"Reconciliation complete: {status}"
-        )
-        
+
     except HTTPException:
         raise
     except Exception as e:
